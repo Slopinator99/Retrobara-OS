@@ -1,0 +1,23 @@
+# Downloaded and generated disk images
+*.img
+*.img.*
+*.iso
+*.iso.*
+*.raw
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+
+# USB boot files and local VM
+/bazzite-boot/
+/nobara-boot/
+/nobara-hdmi-retest/
+/PS5-Nobara44-Test/
+
+# Build logs and temporary mount directories
+*.log
+/.inspect-*/
+/.iso-check.*/
+/.nobara-*/
+/.ps5-*/

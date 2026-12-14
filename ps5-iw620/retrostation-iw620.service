@@ -1,0 +1,11 @@
+[Unit]
+Description=Stage firmware and load the PS5 IW620 Wi-Fi driver
+RequiresMountsFor=/boot/efi
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/retrostation-iw620-load
+
+[Install]
+WantedBy=multi-user.target
