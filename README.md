@@ -1,6 +1,6 @@
-# RetroStation OS
+# Retrobara OS
 
-RetroStation OS is an experimental PS5 Linux project focused on retro gaming. The current milestone is getting Nobara 44 with KDE Plasma to boot reliably on PS5 hardware.
+Retrobara OS is an experimental PS5 Linux project focused on retro gaming. The current milestone is getting Nobara 44 with KDE Plasma to boot reliably on PS5 hardware.
 
 - [Project design and roadmap](RetroStation-OS-PROJECT-v0.2.md)
 - [Build instructions and hardware test notes](NOBARA-PS5-BUILD.md)
