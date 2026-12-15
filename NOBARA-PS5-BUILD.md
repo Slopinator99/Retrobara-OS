@@ -24,6 +24,14 @@ The builder creates a new GPT disk image, copies the reference kernel and module
 
 The first image uses the installed Nobara Mesa and firmware packages. PS5-specific firmware staging, graphics overrides and update integration still require hardware evidence. Keep the kernel and userspace fixed between tests. Use the same console and launcher for both images.
 
+## Base for the next image
+
+The working PS5 USB was updated after the HDMI retest. Use a raw backup of that drive as the next build's Nobara userspace source, including its installed packages and the RPM database. Shut down the PS5 cleanly before capturing the drive. Record the backup checksum, the running PS5 kernel version and the hashes of the working FAT boot files. Keep this full backup private as a recovery image.
+
+Use the [read-only disk builder](build-from-nobara-disk.sh) with a snapshot of the updated drive and a verified Fedora PS5 kernel reference. The builder copies the userspace and installs kernel modules from the same reference as the output kernel, including when that release is already present in the input. Verify the chosen reference against the working USB's kernel before building. Boot-test the generated image because its initramfs is regenerated.
+
+For a distributable image, prepare a sanitized copy of the updated root. Remove personal data, saved connections, credentials, machine-specific identifiers and console-supplied firmware from the copy. Review the installed RPMs and remove unused NVIDIA driver and CUDA packages from that copy after checking the DNF transaction. Keep the AMDGPU, Mesa and Vulkan packages and the firmware the PS5 needs. The builder disables the Nobara NVIDIA production repository.
+
 ## Record the first hardware test
 
 | Check | Fedora reference | Nobara candidate |
@@ -116,3 +124,7 @@ lspci -nnk | grep -iEA3 'network controller|1b4b:2b56|14c3:7961|14c3:7925'
 nmcli device status
 sudo journalctl -k -b --no-pager | grep -iE 'moal|mlan|mwifiex|mt792[15]|iw620'
 ```
+
+## Updated-drive candidate, 2026-12-15
+
+The private raw backup of the updated PS5 USB was cloned before making package changes. The clone retained Plasma 6.8.4, Mesa 26.3.2 and kernel 7.3.3. An offline transaction removed 18 NVIDIA-specific RPMs, including its CUDA libraries and GPU firmware, and disabled the NVIDIA repositories. Package and module checks verified that the AMD graphics stack and PS5 Wi-Fi modules survived the transaction. The FAT32 boot partition matched the backup byte for byte. Boot-test the new copy on the PS5 with the original USB disconnected.

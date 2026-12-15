@@ -2,13 +2,13 @@
 set -euo pipefail
 
 if (( $# < 3 || $# > 4 )) || [[ $EUID != 0 ]]; then
-    echo 'Usage: sudo unshare --mount --propagation private bash build-from-nobara-disk.sh FEDORA_IMG NOBARA_VM_RAW OUTPUT_IMG [SIZE_GIB]' >&2
+    echo 'Usage: sudo unshare --mount --propagation private bash build-from-nobara-disk.sh FEDORA_IMG NOBARA_DISK_RAW OUTPUT_IMG [SIZE_GIB]' >&2
     exit 2
 fi
 
 builder=$(dirname -- "$(realpath -e -- "${BASH_SOURCE[0]}")")/build-nobara-ps5.sh
 disk=$(realpath -e -- "$2")
-[[ -f $disk ]] || { echo 'Expected a raw image of the powered-off Nobara VM.' >&2; exit 1; }
+[[ -f $disk ]] || { echo 'Expected a raw backup of a shut-down Nobara system.' >&2; exit 1; }
 work=$(mktemp -d -- "$(dirname -- "$disk")/.nobara-source.XXXXXXXX")
 loop=
 cleanup() {

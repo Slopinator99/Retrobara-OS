@@ -100,13 +100,15 @@ rsync -aHAXx --numeric-ids \
     --exclude='/dev/*' --exclude='/proc/*' --exclude='/sys/*' --exclude='/run/*' \
     --exclude='/tmp/*' --exclude='/boot/efi/*' --exclude='/boot/loader/*' \
     --exclude='/etc/machine-id' --exclude='/usr/lib/nobara-desktops/' \
+    --exclude="/usr/lib/modules/$kernel_release" \
     "$source_root/" "$root/"
 mkdir -p -- "$root"/{boot/efi,dev,proc,sys,usr/lib/modules}
 rm -f -- "$root/etc/fstab" "$root/etc/machine-id"
 touch -- "$root/etc/machine-id"
 printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 2\n' \
     "$root_uuid" "$boot_uuid" > "$root/etc/fstab"
-[[ ! -e $root/usr/lib/modules/$kernel_release ]] || fail "Nobara source already contains the reference kernel."
+# A refreshed Nobara USB can already have this release from an earlier build.
+# Install the complete matching tree for the reference kernel in the output.
 rsync -aH --no-owner --no-group --exclude=build --exclude=source \
     "${module_dirs[0]}" "$root/usr/lib/modules/$kernel_release/"
 cp -- "$work/ref-boot/bzImage" "$root/boot/vmlinuz-$kernel_release"
