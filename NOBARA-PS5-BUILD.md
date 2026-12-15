@@ -32,6 +32,12 @@ Use the [read-only disk builder](build-from-nobara-disk.sh) with a snapshot of t
 
 For a distributable image, prepare a sanitized copy of the updated root. Remove personal data, saved connections, credentials, machine-specific identifiers and console-supplied firmware from the copy. Review the installed RPMs and remove unused NVIDIA driver and CUDA packages from that copy after checking the DNF transaction. Keep the AMDGPU, Mesa and Vulkan packages and the firmware the PS5 needs. The builder disables the Nobara NVIDIA production repository.
 
+## Reduce the initial install size
+
+Use the working 32 GiB Wi-Fi image as the baseline. For the next build, measure the space used by the installed system and the size of the raw image separately. On a writable copy, review the largest installed packages, remove unused packages after checking their dependencies, and clear downloaded package caches before capturing the image.
+
+Keep KDE, the PS5 graphics and networking stack, Bluetooth support, and the Nobara update tools. Choose a smaller image size after measuring how much free space a full Nobara update needs. Verify that the smaller image boots, connects over Wi-Fi, and can complete an update and reboot. Record the installed size, raw image size, and free space before and after the update.
+
 ## Record the first hardware test
 
 | Check | Fedora reference | Nobara candidate |
