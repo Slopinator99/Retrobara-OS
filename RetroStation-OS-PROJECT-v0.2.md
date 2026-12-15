@@ -1,4 +1,4 @@
-# RetroStation OS
+# Retrobara
 
 > One console. Generations of gaming.
 

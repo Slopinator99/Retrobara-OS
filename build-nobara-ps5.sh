@@ -5,7 +5,7 @@ usage() {
     cat <<'EOF'
 Usage: sudo bash build-nobara-ps5.sh FEDORA_IMG NOBARA_ROOT OUTPUT_IMG [SIZE_GIB]
 
-Build a raw PS5 Linux test image from an uncompressed upstream Fedora PS5
+Build a raw Retrobara test image from an uncompressed upstream Fedora PS5
 image and a prepared, offline Nobara 44 x86-64 root tree.
 SIZE_GIB defaults to 24. OUTPUT_IMG must be a new regular file.
 EOF
@@ -107,6 +107,15 @@ rm -f -- "$root/etc/fstab" "$root/etc/machine-id"
 touch -- "$root/etc/machine-id"
 printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 2\n' \
     "$root_uuid" "$boot_uuid" > "$root/etc/fstab"
+
+# Set the desktop OS name while retaining Nobara's RPM and repository identity.
+{
+    printf 'NAME="Retrobara"\nPRETTY_NAME="Retrobara 44"\n'
+    sed -e '/^NAME=/d' -e '/^PRETTY_NAME=/d' "$root/usr/lib/os-release"
+} > "$work/os-release"
+rm -f -- "$root/etc/os-release"
+install -m0644 -- "$work/os-release" "$root/etc/os-release"
+
 # A refreshed Nobara USB can already have this release from an earlier build.
 # Install the complete matching tree for the reference kernel in the output.
 rsync -aH --no-owner --no-group --exclude=build --exclude=source \
@@ -141,6 +150,10 @@ systemctl --root="$root" enable retrostation-iw620.service
 mkdir -p -- "$root/etc/dnf/repos.override.d"
 printf '[nobara-nvidia-production]\nenabled=0\n' > \
     "$root/etc/dnf/repos.override.d/80-retrostation-ps5.repo"
+
+if ! chroot "$root" /usr/bin/rpm -q --quiet dnf-app-center nobara-updater nobara-welcome; then
+    printf 'Desktop update tools are incomplete. Prepare the input as described in NOBARA-PS5-BUILD.md.\n' >&2
+fi
 
 depmod -b "$root" "$kernel_release"
 mount --bind /dev "$root/dev"

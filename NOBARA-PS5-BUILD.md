@@ -1,4 +1,4 @@
-# Nobara 44 on PS5
+# Retrobara on PS5
 
 The first deliverable is a raw disk image with a Nobara 44 root filesystem and the matching PS5 kernel and modules from the upstream Fedora image. The image is for a hardware smoke test and boots to the account or desktop configured in the input Nobara tree. The frontend is a separate project.
 
@@ -36,11 +36,11 @@ For a distributable image, prepare a sanitized copy of the updated root. Remove 
 
 | Check | Fedora reference | Nobara candidate |
 |---|---|---|
-| Cold boot reaches login twice | Pending | Pending |
+| Cold boot reaches login twice | Pending | Boot confirmed on the 32 GiB Wi-Fi image. Repeat test pending. |
 | Root filesystem and boot partition mount | Pending | Pending |
 | HDMI display and hardware-accelerated rendering | Pending | Pending |
 | Wired input | Pending | Pending |
-| Native Wi-Fi scan, join and reconnect after reboot | Pending | Pending |
+| Native Wi-Fi scan, join and reconnect after reboot | Pending | Connected on the 32 GiB Wi-Fi image. Reconnect pending. |
 
 Record `uname -r`, `findmnt`, `lspci -nnk`, `nmcli device status` and the renderer from `glxinfo -B` or `vulkaninfo --summary` when available. If Nobara fails a check that Fedora passes, keep the same reference kernel and collect the relevant boot or driver logs before changing the image.
 
@@ -99,23 +99,28 @@ Replacement initrd SHA-256 `e2ad0abca0402da461abbc5f259fafe6123270de38a5fa4188cb
 
 ## Wi-Fi status
 
-Read-only inspection of the Nobara hardware-test image confirmed NetworkManager, the Marvell IW620 `moal` and `mlan` modules for kernel `7.3.3`, and the MediaTek `mt7921e` and `mt7925e` modules with their MediaTek firmware. The IW620's `pcieuartiw620_combo_v1.bin` firmware and first-boot firmware staging service are absent from this image. A hardware test still needs to verify scanning, joining, and reconnecting after reboot. [PS5 Linux Wi-Fi documentation](https://wiki.ps5-linux.eu/troubleshooting/wifi/)
+The original KDE test image included NetworkManager, the Marvell IW620 `moal` and `mlan` modules for kernel `7.3.3`, and the MediaTek `mt7921e` and `mt7925e` modules with their firmware. The original build predated IW620 firmware staging. [PS5 Linux Wi-Fi documentation](https://wiki.ps5-linux.eu/troubleshooting/wifi/)
 
-The builder now installs an IW620 staging service. It checks for PCI device `1b4b:2b56`, stages a firmware file supplied on the FAT boot volume at `lib/nxp/pcieuartiw620_combo_v1.bin`, and loads `moal` before NetworkManager starts. The firmware comes from the user's console or loader setup. The service and the NVIDIA repository override are changes for the next image build.
+The builder installs an IW620 staging service. It checks for PCI device `1b4b:2b56`, stages a firmware file supplied on the FAT boot volume at `lib/nxp/pcieuartiw620_combo_v1.bin`, and loads `moal` before NetworkManager starts. The firmware comes from the user's console or loader setup.
 
-## AppCenter and the first boot
+The 32 GiB Wi-Fi image booted and connected over Wi-Fi on the test console. Reconnect after reboot still needs a repeat test. The image contains BlueZ and KDE's Bluedevil, and Bluetooth pairing, reconnect, and operation alongside Wi-Fi still need a hardware test.
 
-The user reported reaching Nobara after the HDMI initramfs retest. Inspection of the original image found Nobara Welcome and `nobara-updater`, but no `dnf-app-center` package. The `nobara-nvidia-production` repository was enabled. The builder now disables that repository via a DNF5 override.
+## DNF App Center and system updates
 
-On the existing test USB, use Ethernet to install the missing frontend from the configured Nobara repositories and disable the NVIDIA repository.
+Inspection of the 32 GiB Wi-Fi image found `nobara-welcome` and `nobara-updater`. The `dnf-app-center` package was absent. Nobara uses DNF App Center for its graphical update workflow, including the entry point in Welcome. [Nobara updater documentation](https://wiki.nobaraproject.org/general-usage/troubleshooting/update-system)
+
+For the next image, prepare a writable clone of the updated drive and install the frontend from the Nobara repositories before capturing the build input. The image builder runs offline and reports missing desktop packages.
 
 ```bash
-sudo dnf5 config-manager setopt nobara-nvidia-production.enabled=0
-sudo dnf5 install dnf-app-center
-dnf-app-center
+sudo dnf5 install --refresh dnf-app-center nobara-updater nobara-welcome
+rpm -q dnf-app-center nobara-updater nobara-welcome
 ```
 
-Check the DNF transaction before accepting it. Full system updates are pending validation of how the PS5 kernel and initramfs stay synchronized on the boot partition. If the frontend still fails, capture the terminal output from `dnf-app-center`. [Nobara updater documentation](https://wiki.nobaraproject.org/general-usage/troubleshooting/update-system)
+Before marking desktop updates ready, open DNF App Center from KDE and use **Update my system** in Welcome. Verify that they open and load repository metadata over Wi-Fi. Test an update on a disposable PS5 USB, reboot, and verify that the Retrobara name, PS5 kernel, modules, and FAT boot files still work together. Use Nobara's update workflow for this test. [Nobara offline updates](https://github.com/Nobara-Project/nobara-core-packages/blob/main/nobara-updater/OFFLINE_UPDATES.md)
+
+Future builds display **Retrobara 44** via `/etc/os-release` and keep Nobara's distribution ID and release metadata for package compatibility.
+
+## Wi-Fi diagnostics
 
 To identify the Wi-Fi chipset and check whether it bound to a driver, run:
 

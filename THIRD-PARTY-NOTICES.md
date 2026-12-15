@@ -1,6 +1,6 @@
 # Upstream credits and licensing
 
-RetroStation OS is maintained by Slopinator99. This repository contains the project's build scripts and documentation. The local Nobara test image combines separately licensed software and firmware. Publishing that image or a replacement initramfs requires a distribution review for the exact artifact.
+Retrobara is maintained by Slopinator99. This repository contains the project's build scripts and documentation. The local Nobara test image combines separately licensed software and firmware. Publishing that image or a replacement initramfs requires a distribution review for the exact artifact.
 
 ## What the current build uses
 
@@ -14,7 +14,7 @@ RetroStation OS is maintained by Slopinator99. This repository contains the proj
 
 ## Wi-Fi credits
 
-- **NXP, buzzer-re, and the PS5 Linux Wi-Fi contributors** developed the NXP `mwifiex` driver and its PS5 IW620 port. The Nobara test image gets the port's `moal` and `mlan` modules from the Fedora PS5 kernel package. Preserve the driver and patch notices and account for their exact source when distributing those modules. The console-specific IW620 firmware is absent from the image. [NXP driver](https://github.com/nxp-imx/mwifiex) · [PS5 IW620 port](https://github.com/ps5-linux/ps5-linux-mwifiex) · [PS5 Linux credits](https://wiki.ps5-linux.eu/about/credits/)
+- **NXP, buzzer-re, and the PS5 Linux Wi-Fi contributors** developed the NXP `mwifiex` driver and its PS5 IW620 port. The Nobara test image gets the port's `moal` and `mlan` modules from the Fedora PS5 kernel package. Preserve the driver and patch notices and account for their exact source when distributing those modules. The private Wi-Fi test image uses console-supplied IW620 firmware that must be removed from any image prepared for distribution. [NXP driver](https://github.com/nxp-imx/mwifiex) · [PS5 IW620 port](https://github.com/ps5-linux/ps5-linux-mwifiex) · [PS5 Linux credits](https://wiki.ps5-linux.eu/about/credits/)
 - **MediaTek, Linux `mt76` contributors, and Linux Firmware maintainers** provide the `mt7921e` and `mt7925e` drivers and the MT7961 and MT7925 firmware. The drivers retain their Linux source-file notices, and the firmware retains the terms of `LICENCE.mediatek` recorded in Linux Firmware's `WHENCE` manifest. [Linux `mt76` drivers](https://github.com/torvalds/linux/tree/master/drivers/net/wireless/mediatek/mt76) · [Linux Firmware notices](https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/refs/heads/main/WHENCE)
 
 ## Acknowledgments and planned integrations
@@ -32,7 +32,7 @@ RetroStation OS is maintained by Slopinator99. This repository contains the proj
 
 ## Repository license scope
 
-The [MIT License](LICENSE) applies to RetroStation OS's original scripts and documentation. Following [PS5 Bazzite Deck's licensing model](https://github.com/VivaLaVent/ps5-bazzite-deck#license), upstream components and patches to their code retain the applicable upstream licenses and notices.
+The [MIT License](LICENSE) applies to Retrobara's original scripts and documentation. Following [PS5 Bazzite Deck's licensing model](https://github.com/VivaLaVent/ps5-bazzite-deck#license), upstream components and patches to their code retain the applicable upstream licenses and notices.
 
 When adding an upstream patch, keep its original notices and record the component, upstream revision, and applicable license alongside the patch. Release notes should link to the notices and the matching source for the binaries shipped in that release.
 
